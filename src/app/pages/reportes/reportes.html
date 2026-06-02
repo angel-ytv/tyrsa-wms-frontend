@@ -1,0 +1,102 @@
+<app-shell
+  title="Reportes"
+  subtitle="Indicadores operativos, inventario, movimientos y embarques."
+  actionLabel="Imprimir reporte"
+  [actionAccent]="true"
+  [showAction]="puedeImprimirReportes()"
+  (actionClick)="imprimirReporte('general')"
+>
+
+  <section class="module-intro">
+    <div>
+      <p class="eyebrow">TYRSA · SISTEMA WEB DE ALMACÉN Y EMBARQUES</p>
+      <h2>Reportes y exportables</h2>
+      <p>Módulo transversal para consultar KPIs del proceso operativo.</p>
+    </div>
+
+    <button
+      *ngIf="puedeImprimirReportes()"
+      class="module-btn"
+      type="button"
+      (click)="imprimirReporte('general')"
+    >
+      Imprimir ahora
+    </button>
+  </section>
+
+  <div *ngIf="mensaje" class="report-message">
+    {{ mensaje }}
+  </div>
+
+  <div *ngIf="cargando" class="report-message">
+    Cargando reportes desde la base de datos...
+  </div>
+
+  <section *ngIf="!cargando" class="reports-grid">
+
+    <article class="report-card">
+      <h3>Reporte general</h3>
+      <p>Resumen global del dashboard operativo.</p>
+
+      <div class="report-kpis">
+        <span>Materiales: <strong>{{ dashboard?.total_materiales }}</strong></span>
+        <span>Piezas: <strong>{{ dashboard?.total_piezas }}</strong></span>
+        <span>Troqueles: <strong>{{ dashboard?.troqueles_activos }}</strong></span>
+      </div>
+
+      <div class="report-actions">
+        <button type="button" (click)="imprimirReporte('general')">PDF</button>
+        <button type="button" (click)="imprimirReporte('general')">Excel</button>
+      </div>
+    </article>
+
+    <article class="report-card">
+      <h3>Reporte de materiales</h3>
+      <p>Consulta de inventario y materiales bajo stock.</p>
+
+      <div class="report-kpis">
+        <span>Total: <strong>{{ materiales.length }}</strong></span>
+        <span>Bajo stock: <strong>{{ materialesBajoStock }}</strong></span>
+      </div>
+
+      <div class="report-actions">
+        <button type="button" (click)="imprimirReporte('materiales')">PDF</button>
+        <button type="button" (click)="imprimirReporte('materiales')">Excel</button>
+      </div>
+    </article>
+
+    <article class="report-card">
+      <h3>Reporte de movimientos</h3>
+      <p>Entradas, salidas y ajustes del kardex digital.</p>
+
+      <div class="report-kpis">
+        <span>Entradas: <strong>{{ entradas }}</strong></span>
+        <span>Salidas: <strong>{{ salidas }}</strong></span>
+        <span>Total: <strong>{{ movimientos.length }}</strong></span>
+      </div>
+
+      <div class="report-actions">
+        <button type="button" (click)="imprimirReporte('movimientos')">PDF</button>
+        <button type="button" (click)="imprimirReporte('movimientos')">Excel</button>
+      </div>
+    </article>
+
+    <article class="report-card">
+      <h3>Reporte de embarques</h3>
+      <p>Seguimiento por estado logístico.</p>
+
+      <div class="report-kpis">
+        <span>Pendientes: <strong>{{ embarquesPendientes }}</strong></span>
+        <span>Entregados: <strong>{{ embarquesEntregados }}</strong></span>
+        <span>Total: <strong>{{ embarques.length }}</strong></span>
+      </div>
+
+      <div class="report-actions">
+        <button type="button" (click)="imprimirReporte('embarques')">PDF</button>
+        <button type="button" (click)="imprimirReporte('embarques')">Excel</button>
+      </div>
+    </article>
+
+  </section>
+
+</app-shell>

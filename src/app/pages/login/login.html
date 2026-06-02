@@ -1,0 +1,105 @@
+<div class="login-page">
+  <div class="login-card">
+
+    <section class="login-left">
+
+      <div class="brand-row">
+        <div class="brand-icon">T</div>
+
+        <div>
+          <h3>TYRSA WMS</h3>
+          <p>Acceso seguro al sistema operativo</p>
+        </div>
+      </div>
+
+      <div class="login-copy">
+        <span class="eyebrow">ACCESO</span>
+
+        <h1>Iniciar sesión</h1>
+
+        <p>
+          Acceso al sistema propuesto para control de inventario,
+          movimientos de almacén y bitácora de embarques.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label>Correo institucional</label>
+
+        <input
+          [(ngModel)]="email"
+          type="text"
+          placeholder="usuario@tyrsa.mx"
+        />
+      </div>
+
+      <div class="form-group">
+
+        <div class="label-row">
+          <label>Contraseña</label>
+          <span>¿Olvidaste tu contraseña?</span>
+        </div>
+
+        <div class="password-box">
+
+          <input
+            [(ngModel)]="password"
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Contraseña"
+          />
+
+          <button
+            type="button"
+            (click)="showPassword = !showPassword"
+          >
+            {{ showPassword ? 'Ocultar' : 'Ver' }}
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="info-grid">
+
+        <div class="info-box">
+          <span>ROL VISUAL</span>
+
+          <strong>
+            {{ usuario?.nombre_rol || 'Pendiente de autenticación' }}
+          </strong>
+        </div>
+
+        <div class="info-box">
+          <span>ESTADO</span>
+
+          <strong>
+            {{ error || 'Listo para iniciar sesión' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <button
+        class="enter-btn"
+        (click)="enterSystem()"
+        [disabled]="cargando"
+      >
+        {{ cargando ? 'Validando acceso...' : 'Ingresar al sistema' }}
+      </button>
+
+    </section>
+
+    <section class="login-right">
+
+      <div class="orb orb-main"></div>
+
+      <div class="orb orb-top"></div>
+
+      <div class="line line-1"></div>
+      <div class="line line-2"></div>
+      <div class="line line-3"></div>
+
+    </section>
+
+  </div>
+</div>

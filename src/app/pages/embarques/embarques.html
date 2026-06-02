@@ -1,0 +1,200 @@
+<app-shell
+  title="Embarques"
+  subtitle="Seguimiento logístico de salidas, clientes, transportistas y piezas enviadas."
+  actionLabel="Nuevo embarque"
+  [actionAccent]="true"
+  [showAction]="false"
+>
+
+  <section class="shipments-page">
+
+    <section class="summary-grid">
+
+      <article class="summary-card">
+        <span>Total embarques</span>
+        <h2>{{ embarques.length }}</h2>
+        <p>Registros logísticos</p>
+      </article>
+
+      <article class="summary-card blue">
+        <span>Enviados</span>
+        <h2>{{ embarquesEnviados }}</h2>
+        <p>Embarques en ruta</p>
+      </article>
+
+      <article class="summary-card green">
+        <span>Entregados</span>
+        <h2>{{ embarquesEntregados }}</h2>
+        <p>Completados</p>
+      </article>
+
+      <article class="summary-card orange">
+        <span>Pendientes</span>
+        <h2>{{ embarquesPendientes }}</h2>
+        <p>Por preparar</p>
+      </article>
+
+    </section>
+
+    <div *ngIf="mensaje" class="message-card">
+      {{ mensaje }}
+    </div>
+
+    <section class="workspace">
+
+      <div class="main-panel">
+
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">LOGÍSTICA</span>
+            <h2>Bitácora de embarques</h2>
+            <p>Seguimiento por folio, cliente, transportista, destino y estado.</p>
+          </div>
+
+          <button class="ghost-btn" type="button" (click)="cargarEmbarques()">
+            Actualizar
+          </button>
+        </div>
+
+        <div *ngIf="cargando" class="message-card">
+          Cargando embarques desde la base de datos...
+        </div>
+
+        <div *ngIf="error" class="error-card">
+          {{ error }}
+        </div>
+
+        <div *ngIf="!cargando && !error" class="shipment-list">
+
+          <article class="shipment-card" *ngFor="let item of embarques">
+
+            <div class="shipment-top">
+
+              <div>
+                <span class="folio">{{ item.folio_embarque }}</span>
+                <h3>{{ item.nombre_cliente }}</h3>
+                <p>{{ item.destino }}</p>
+              </div>
+
+              <span [class]="getStatusClass(item.estado_embarque)">
+                {{ item.estado_embarque }}
+              </span>
+
+            </div>
+
+            <div class="route-line">
+              <span></span>
+              <div></div>
+              <span></span>
+            </div>
+
+            <div class="shipment-meta">
+
+              <div class="meta-box">
+                <span>Fecha</span>
+                <strong>{{ item.fecha_embarque }}</strong>
+              </div>
+
+              <div class="meta-box">
+                <span>Transportista</span>
+                <strong>{{ item.nombre_transportista || 'Sin asignar' }}</strong>
+              </div>
+
+              <div class="meta-box">
+                <span>Unidad</span>
+                <strong>{{ item.unidad || 'N/D' }}</strong>
+              </div>
+
+              <div class="meta-box">
+                <span>Placas</span>
+                <strong>{{ item.placas || 'N/D' }}</strong>
+              </div>
+
+            </div>
+
+            <div class="pieces-row">
+              <div>
+                <span>Pieza enviada</span>
+                <strong>{{ item.nombre_pieza }}</strong>
+              </div>
+
+              <div>
+                <span>Cantidad</span>
+                <strong>{{ item.cantidad }}</strong>
+              </div>
+            </div>
+
+            <div *ngIf="puedeGestionarEmbarques()" class="state-editor">
+              <label>
+                Cambiar estado
+                <select [(ngModel)]="item.estado_embarque">
+                  <option *ngFor="let estado of estados" [value]="estado">
+                    {{ estado }}
+                  </option>
+                </select>
+              </label>
+
+              <button type="button" (click)="actualizarEstado(item)">
+                Guardar estado
+              </button>
+            </div>
+
+            <div *ngIf="!puedeGestionarEmbarques()" class="readonly-notice">
+              Modo consulta: puedes visualizar el estado del embarque, pero no modificarlo.
+            </div>
+
+          </article>
+
+        </div>
+
+      </div>
+
+      <aside class="side-panel">
+
+        <div class="side-card">
+          <span class="eyebrow">ESTADOS</span>
+          <h3>Resumen operativo</h3>
+
+          <div class="status-row">
+            <span class="dot blue"></span>
+            <p>Enviados</p>
+            <strong>{{ embarquesEnviados }}</strong>
+          </div>
+
+          <div class="status-row">
+            <span class="dot green"></span>
+            <p>Entregados</p>
+            <strong>{{ embarquesEntregados }}</strong>
+          </div>
+
+          <div class="status-row">
+            <span class="dot orange"></span>
+            <p>Pendientes</p>
+            <strong>{{ embarquesPendientes }}</strong>
+          </div>
+
+          <div class="status-row">
+            <span class="dot red"></span>
+            <p>Cancelados</p>
+            <strong>{{ embarquesCancelados }}</strong>
+          </div>
+        </div>
+
+        <div class="side-card premium">
+          <h3>Control de rutas</h3>
+          <p>
+            Este módulo permite consultar embarques y, con rol administrador,
+            actualizar su estado operativo.
+          </p>
+          <button type="button" (click)="cargarEmbarques()">
+            Recargar datos
+          </button>
+        </div>
+
+      </aside>
+
+    </section>
+
+  </section>
+
+</app-shell>

@@ -1,0 +1,180 @@
+<app-shell
+  title="Movimientos"
+  subtitle="Entradas, salidas y ajustes de inventario."
+  actionLabel="Registrar movimiento"
+  [actionAccent]="true"
+  [showAction]="puedeRegistrarMovimientos()"
+  (actionClick)="abrirFormulario()"
+>
+
+  <section class="movimientos-page">
+
+    <section class="summary-grid">
+
+      <article class="summary-card entrada">
+        <span>Entradas</span>
+        <h2>{{ entradas }}</h2>
+        <p>Movimientos que aumentan stock</p>
+      </article>
+
+      <article class="summary-card salida">
+        <span>Salidas</span>
+        <h2>{{ salidas }}</h2>
+        <p>Movimientos que reducen stock</p>
+      </article>
+
+      <article class="summary-card ajuste">
+        <span>Ajustes</span>
+        <h2>{{ ajustes }}</h2>
+        <p>Correcciones de inventario</p>
+      </article>
+
+      <article class="summary-card total">
+        <span>Total</span>
+        <h2>{{ movimientos.length }}</h2>
+        <p>Registros en kardex</p>
+      </article>
+
+    </section>
+
+    <section class="module-intro">
+      <div>
+        <p class="eyebrow">TYRSA · SISTEMA DE ALMACÉN</p>
+        <h2>Kardex digital</h2>
+        <p>Registro transaccional de entradas, salidas, ajustes y movimientos internos.</p>
+      </div>
+
+      <button
+        *ngIf="puedeRegistrarMovimientos()"
+        type="button"
+        class="module-btn module-btn-accent"
+        (click)="abrirFormulario()"
+      >
+        Registrar movimiento
+      </button>
+    </section>
+
+    <div *ngIf="mensaje" class="message-card">
+      {{ mensaje }}
+    </div>
+
+    <section *ngIf="mostrarFormulario && puedeRegistrarMovimientos()" class="form-panel">
+
+      <div class="form-header">
+        <div>
+          <p class="eyebrow">NUEVO MOVIMIENTO</p>
+          <h2>Registrar entrada o salida</h2>
+        </div>
+
+        <button type="button" class="module-btn" (click)="cerrarFormulario()">
+          Cerrar
+        </button>
+      </div>
+
+      <div class="form-grid">
+
+        <label>
+          Tipo de movimiento
+          <select [(ngModel)]="movimientoForm.tipo_movimiento">
+            <option value="ENTRADA">Entrada</option>
+            <option value="SALIDA">Salida</option>
+            <option value="AJUSTE_ENTRADA">Ajuste entrada</option>
+            <option value="AJUSTE_SALIDA">Ajuste salida</option>
+          </select>
+        </label>
+
+        <label>
+          Material
+          <select [(ngModel)]="movimientoForm.id_material">
+            <option value="">Seleccionar material</option>
+            <option *ngFor="let material of materiales" [value]="material.id_material">
+              {{ material.codigo_material }} · {{ material.nombre_material }} · Stock: {{ material.stock_actual }}
+            </option>
+          </select>
+        </label>
+
+        <label>
+          Cantidad
+          <input type="number" [(ngModel)]="movimientoForm.cantidad">
+        </label>
+
+        <label>
+          Costo unitario
+          <input type="number" [(ngModel)]="movimientoForm.costo_unitario">
+        </label>
+
+        <label class="full">
+          Observaciones
+          <textarea rows="3" [(ngModel)]="movimientoForm.observaciones"></textarea>
+        </label>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="module-btn" (click)="cerrarFormulario()">
+          Cancelar
+        </button>
+
+        <button type="button" class="module-btn module-btn-accent" (click)="guardarMovimiento()">
+          Guardar movimiento
+        </button>
+      </div>
+
+    </section>
+
+    <div *ngIf="cargando" class="message-card">
+      Cargando movimientos desde la base de datos...
+    </div>
+
+    <div *ngIf="error" class="error-card">
+      {{ error }}
+    </div>
+
+    <section *ngIf="!cargando && !error" class="table-panel">
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Material</th>
+              <th>Cantidad</th>
+              <th>Costo unitario</th>
+              <th>Total</th>
+              <th>Usuario</th>
+              <th>Fecha</th>
+              <th>Observaciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let item of movimientos">
+
+              <td>
+                <span [class]="getTipoClass(item.tipo_movimiento)">
+                  {{ item.tipo_movimiento }}
+                </span>
+              </td>
+
+              <td>
+                <strong>{{ item.nombre_material }}</strong>
+                <small>{{ item.codigo_material }}</small>
+              </td>
+
+              <td>{{ item.cantidad }}</td>
+              <td>${{ item.costo_unitario }}</td>
+              <td>${{ item.total }}</td>
+              <td>{{ item.usuario }}</td>
+              <td>{{ item.fecha_movimiento }}</td>
+              <td>{{ item.observaciones }}</td>
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+  </section>
+
+</app-shell>

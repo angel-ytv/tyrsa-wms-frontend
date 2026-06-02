@@ -1,0 +1,246 @@
+<app-shell
+  title="Dashboard"
+  subtitle="Centro de control operativo del sistema TYRSA WMS."
+  actionLabel="Actualizar"
+  [actionAccent]="true"
+  (actionClick)="cargarDashboard()"
+>
+
+  <section class="dashboard-page">
+
+    <div *ngIf="cargando" class="loading-card">
+      <span class="loader"></span>
+      <p>Cargando información del sistema...</p>
+    </div>
+
+    <div *ngIf="error" class="error-card">
+      {{ error }}
+    </div>
+
+    <ng-container *ngIf="resumen && !cargando">
+
+      <section class="welcome-panel">
+        <div>
+          <span class="eyebrow">TYRSA · PANEL OPERATIVO</span>
+          <h2>Centro de control de almacén</h2>
+          <p>
+            Vista ejecutiva para monitorear inventario, movimientos, embarques,
+            alertas de stock y cumplimiento logístico.
+          </p>
+        </div>
+
+        <div class="welcome-actions">
+          <span class="date-pill">Sistema activo</span>
+          <button type="button" (click)="cargarDashboard()">Actualizar datos</button>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+
+        <article class="stat-card">
+          <span>Inventario total</span>
+          <h2>{{ materiales.length }}</h2>
+          <p>Materiales registrados</p>
+        </article>
+
+        <article class="stat-card warning-card">
+          <span>Bajo stock</span>
+          <h2>{{ materialesBajoStock.length }}</h2>
+          <p>Materiales críticos</p>
+        </article>
+
+        <article class="stat-card">
+          <span>Movimientos</span>
+          <h2>{{ movimientosDelDia }}</h2>
+          <p>Registros en kardex</p>
+        </article>
+
+        <article class="stat-card danger-card">
+          <span>Embarques pendientes</span>
+          <h2>{{ embarquesPendientes }}</h2>
+          <p>Por preparar o enviar</p>
+        </article>
+
+      </section>
+
+      <section class="dashboard-grid">
+
+        <article class="panel chart-panel">
+          <div class="panel-header">
+            <div>
+              <span class="eyebrow">ALMACÉN</span>
+              <h3>Estado operativo de inventario</h3>
+            </div>
+            <span class="tag">{{ porcentajeInventario }}% estable</span>
+          </div>
+
+          <div class="warehouse-bars">
+            <div class="warehouse-bar">
+              <div class="bar-track">
+                <span [style.height]="getBarHeight(materiales.length, materiales.length)"></span>
+              </div>
+              <p>Materiales</p>
+              <strong>{{ materiales.length }}</strong>
+            </div>
+
+            <div class="warehouse-bar">
+              <div class="bar-track">
+                <span [style.height]="getBarHeight(resumen.total_piezas || 0, resumen.total_piezas || 1)"></span>
+              </div>
+              <p>Piezas</p>
+              <strong>{{ resumen.total_piezas }}</strong>
+            </div>
+
+            <div class="warehouse-bar">
+              <div class="bar-track">
+                <span [style.height]="getBarHeight(resumen.troqueles_activos || 0, resumen.troqueles_activos || 1)"></span>
+              </div>
+              <p>Troqueles</p>
+              <strong>{{ resumen.troqueles_activos }}</strong>
+            </div>
+
+            <div class="warehouse-bar alert">
+              <div class="bar-track">
+                <span [style.height]="getBarHeight(materialesBajoStock.length, materiales.length)"></span>
+              </div>
+              <p>Críticos</p>
+              <strong>{{ materialesBajoStock.length }}</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel performance-panel">
+          <span class="eyebrow">LOGÍSTICA</span>
+          <h3>Cumplimiento de embarques</h3>
+
+          <div class="performance-number">{{ cumplimientoLogistico }}%</div>
+          <p>Embarques entregados respecto al total registrado.</p>
+
+          <div class="mini-bars">
+            <span [style.height]="getBarHeight(embarquesPendientes, embarques.length)"></span>
+            <span [style.height]="getBarHeight(embarquesEnviados, embarques.length)"></span>
+            <span [style.height]="getBarHeight(embarquesEntregados, embarques.length)"></span>
+            <span [style.height]="getBarHeight(resumen.embarques_enviados || 0, embarques.length || 1)"></span>
+          </div>
+
+          <div class="mini-labels">
+            <span>Pend.</span>
+            <span>Env.</span>
+            <span>Ent.</span>
+            <span>Total</span>
+          </div>
+        </article>
+
+      </section>
+
+      <section class="dashboard-grid bottom-grid">
+
+        <article class="panel list-panel">
+          <div class="panel-header">
+            <div>
+              <span class="eyebrow">KARDEX</span>
+              <h3>Actividad reciente del almacén</h3>
+            </div>
+          </div>
+
+          <div class="task-list">
+
+            <div class="task-item" *ngFor="let mov of movimientosRecientes">
+              <span
+                class="task-dot"
+                [class.ok]="mov.tipo_movimiento === 'ENTRADA'"
+                [class.danger]="mov.tipo_movimiento === 'SALIDA'"
+                [class.warning]="mov.tipo_movimiento !== 'ENTRADA' && mov.tipo_movimiento !== 'SALIDA'"
+              ></span>
+
+              <div>
+                <strong>{{ mov.tipo_movimiento }} · {{ mov.nombre_material }}</strong>
+                <p>
+                  {{ mov.codigo_material }} · Cantidad: {{ mov.cantidad }} · Usuario: {{ mov.usuario }}
+                </p>
+              </div>
+            </div>
+
+            <div class="task-item" *ngIf="movimientosRecientes.length === 0">
+              <span class="task-dot warning"></span>
+              <div>
+                <strong>Sin movimientos recientes</strong>
+                <p>Aún no existen registros en el kardex.</p>
+              </div>
+            </div>
+
+          </div>
+        </article>
+
+        <article class="panel list-panel">
+          <div class="panel-header">
+            <div>
+              <span class="eyebrow">ALERTAS</span>
+              <h3>Materiales críticos</h3>
+            </div>
+            <span class="tag">{{ materialesBajoStock.length }} alertas</span>
+          </div>
+
+          <div class="task-list">
+
+            <div class="task-item" *ngFor="let material of materialesBajoStock.slice(0, 5)">
+              <span class="task-dot warning"></span>
+
+              <div>
+                <strong>{{ material.codigo_material }} · {{ material.nombre_material }}</strong>
+                <p>
+                  Stock actual: {{ material.stock_actual }} · Mínimo: {{ material.stock_minimo }}
+                </p>
+              </div>
+            </div>
+
+            <div class="task-item" *ngIf="materialesBajoStock.length === 0">
+              <span class="task-dot ok"></span>
+
+              <div>
+                <strong>Inventario estable</strong>
+                <p>No hay materiales por debajo del mínimo.</p>
+              </div>
+            </div>
+
+          </div>
+        </article>
+
+      </section>
+
+      <section class="panel modules-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">MÓDULOS</span>
+            <h3>Accesos operativos</h3>
+          </div>
+        </div>
+
+        <div class="quick-grid">
+          <a routerLink="/materiales">
+            <strong>Materiales</strong>
+            <span>Inventario y stock</span>
+          </a>
+
+          <a routerLink="/movimientos">
+            <strong>Movimientos</strong>
+            <span>Entradas y salidas</span>
+          </a>
+
+          <a routerLink="/embarques">
+            <strong>Embarques</strong>
+            <span>Estados logísticos</span>
+          </a>
+
+          <a routerLink="/reportes">
+            <strong>Reportes</strong>
+            <span>KPIs e impresión</span>
+          </a>
+        </div>
+      </section>
+
+    </ng-container>
+
+  </section>
+
+</app-shell>

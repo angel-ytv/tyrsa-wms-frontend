@@ -1,0 +1,338 @@
+<app-shell
+  title="Control de materiales"
+  subtitle="Administración de materia prima, consumibles, empaques y materiales."
+  actionLabel="Nuevo material"
+  [actionAccent]="true"
+  [showAction]="puedeGestionarMateriales()"
+  (actionClick)="abrirFormulario()"
+>
+
+  <section class="materiales-page">
+
+    <section class="stats-grid">
+
+      <article class="stat-card primary">
+        <span>Total registrado</span>
+        <h2>{{ materiales.length }}</h2>
+        <p>Materiales en inventario</p>
+      </article>
+
+      <article class="stat-card success">
+        <span>Disponibles</span>
+        <h2>{{ materialesDisponibles }}</h2>
+        <p>Materiales con stock suficiente</p>
+      </article>
+
+      <article class="stat-card warning">
+        <span>Alerta</span>
+        <h2>{{ materialesBajoStock }}</h2>
+        <p>Materiales bajo stock mínimo</p>
+      </article>
+
+      <article class="stat-card info">
+        <span>Resultados</span>
+        <h2>{{ materialesFiltrados.length }}</h2>
+        <p>Registros filtrados</p>
+      </article>
+
+    </section>
+
+    <section class="control-panel">
+
+      <div class="search-area">
+        <div>
+          <span class="eyebrow">BÚSQUEDA</span>
+          <h3>Localizar material</h3>
+        </div>
+
+        <input
+          type="text"
+          placeholder="Buscar por código, nombre, categoría, proveedor o ubicación..."
+          [(ngModel)]="busqueda"
+          (input)="filtrarMateriales()"
+        />
+      </div>
+
+    </section>
+
+    <div *ngIf="mensaje" class="message-card">
+      {{ mensaje }}
+    </div>
+
+    <section *ngIf="mostrarFormulario && puedeGestionarMateriales()" class="form-panel">
+
+      <div class="form-header">
+        <div>
+          <span class="eyebrow">FORMULARIO</span>
+          <h2>{{ editando ? 'Editar material' : 'Nuevo material' }}</h2>
+        </div>
+
+        <button
+          type="button"
+          class="btn-ghost"
+          (click)="cerrarFormulario()"
+        >
+          Cerrar
+        </button>
+      </div>
+
+      <div class="form-grid">
+
+        <label>
+          Código
+          <input
+            type="text"
+            [(ngModel)]="materialForm.codigo_material"
+          >
+        </label>
+
+        <label>
+          Nombre
+          <input
+            type="text"
+            [(ngModel)]="materialForm.nombre_material"
+          >
+        </label>
+
+        <label>
+          Categoría
+          <select [(ngModel)]="materialForm.id_categoria">
+
+            <option value="">
+              Seleccionar categoría
+            </option>
+
+            <option
+              *ngFor="let categoria of categorias"
+              [value]="categoria.id_categoria"
+            >
+              {{ categoria.nombre_categoria }}
+            </option>
+
+          </select>
+        </label>
+
+        <label>
+          Proveedor
+          <select [(ngModel)]="materialForm.id_proveedor">
+
+            <option value="">
+              Seleccionar proveedor
+            </option>
+
+            <option
+              *ngFor="let proveedor of proveedores"
+              [value]="proveedor.id_proveedor"
+            >
+              {{ proveedor.nombre_proveedor }}
+            </option>
+
+          </select>
+        </label>
+
+        <label>
+          Unidad
+          <input
+            type="text"
+            [(ngModel)]="materialForm.unidad_medida"
+          >
+        </label>
+
+        <label>
+          Stock actual
+          <input
+            type="number"
+            [(ngModel)]="materialForm.stock_actual"
+          >
+        </label>
+
+        <label>
+          Stock mínimo
+          <input
+            type="number"
+            [(ngModel)]="materialForm.stock_minimo"
+          >
+        </label>
+
+        <label>
+          Ubicación
+          <input
+            type="text"
+            [(ngModel)]="materialForm.ubicacion"
+          >
+        </label>
+
+        <label class="full">
+          Descripción
+          <textarea
+            rows="3"
+            [(ngModel)]="materialForm.descripcion"
+          ></textarea>
+        </label>
+
+      </div>
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="btn-ghost"
+          (click)="cerrarFormulario()"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn-save"
+          (click)="guardarMaterial()"
+        >
+          {{ editando ? 'Actualizar material' : 'Guardar material' }}
+        </button>
+
+      </div>
+
+    </section>
+
+    <div *ngIf="cargando" class="message-card">
+      Cargando materiales desde la base de datos...
+    </div>
+
+    <div *ngIf="error" class="error-card">
+      {{ error }}
+    </div>
+
+    <section
+      *ngIf="!cargando && !error"
+      class="table-panel"
+    >
+
+      <div class="table-header">
+
+        <div>
+          <span class="eyebrow">REGISTROS</span>
+          <h2>Inventario de materiales</h2>
+        </div>
+
+        <span class="table-count">
+          {{ materialesFiltrados.length }} resultados
+        </span>
+
+      </div>
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Material</th>
+              <th>Categoría</th>
+              <th>Proveedor</th>
+              <th>Unidad</th>
+              <th>Stock</th>
+              <th>Mínimo</th>
+              <th>Ubicación</th>
+              <th>Estado</th>
+              <th *ngIf="puedeGestionarMateriales()">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let material of materialesFiltrados">
+
+              <td>
+                <span class="codigo">
+                  {{ material.codigo_material }}
+                </span>
+              </td>
+
+              <td class="material-cell">
+
+                <strong>
+                  {{ material.nombre_material }}
+                </strong>
+
+                <small>
+                  {{ material.descripcion }}
+                </small>
+
+              </td>
+
+              <td>
+                {{ material.nombre_categoria || 'Sin categoría' }}
+              </td>
+
+              <td>
+                {{ material.nombre_proveedor || 'Sin proveedor' }}
+              </td>
+
+              <td>
+                {{ material.unidad_medida }}
+              </td>
+
+              <td>
+                <span class="stock-value">
+                  {{ material.stock_actual }}
+                </span>
+              </td>
+
+              <td>
+                {{ material.stock_minimo }}
+              </td>
+
+              <td>
+                <span class="location-pill">
+                  {{ material.ubicacion || 'Sin ubicación' }}
+                </span>
+              </td>
+
+              <td>
+                <span
+                  class="status"
+                  [class.status-warning]="material.stock_actual <= material.stock_minimo"
+                  [class.status-ok]="material.stock_actual > material.stock_minimo"
+                >
+                  {{ obtenerEstadoStock(material) }}
+                </span>
+              </td>
+
+              <td *ngIf="puedeGestionarMateriales()">
+
+                <div class="action-buttons">
+
+                  <button
+                    type="button"
+                    class="btn-mini edit"
+                    (click)="editarMaterial(material)"
+                  >
+                    Editar
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn-mini delete"
+                    (click)="eliminarMaterial(material.id_material)"
+                  >
+                    Desactivar
+                  </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </section>
+
+</app-shell>

@@ -1,0 +1,142 @@
+<app-shell
+  title="Perfil"
+  subtitle="Configuración de cuenta y permisos."
+  actionLabel="Cerrar sesión"
+  [actionAccent]="true"
+  (actionClick)="cerrarSesion()"
+>
+
+<section class="perfil-page">
+
+  <aside class="perfil-sidebar">
+
+    <button class="active">
+      Perfil
+    </button>
+
+    <button>
+      Permisos
+    </button>
+
+    <button>
+      Seguridad
+    </button>
+
+    <button>
+      Actividad
+    </button>
+
+  </aside>
+
+  <section class="perfil-card">
+
+    <div class="perfil-header">
+
+      <div class="avatar">
+        {{ inicial }}
+      </div>
+
+      <div>
+
+        <h2>
+          {{ usuario?.nombre_completo || 'Usuario TYRSA' }}
+        </h2>
+
+        <p>
+          {{ usuario?.nombre_rol || 'Sin rol asignado' }}
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="form-grid">
+
+      <div class="field">
+
+        <label>Nombre</label>
+
+        <input
+          type="text"
+          [value]="usuario?.nombre_completo || ''"
+          readonly
+        >
+
+      </div>
+
+      <div class="field">
+
+        <label>Correo</label>
+
+        <input
+          type="text"
+          [value]="usuario?.correo || ''"
+          readonly
+        >
+
+      </div>
+
+      <div class="field">
+
+        <label>Rol</label>
+
+        <input
+          type="text"
+          [value]="usuario?.nombre_rol || ''"
+          readonly
+        >
+
+      </div>
+
+      <div class="field">
+
+        <label>Estado</label>
+
+        <input
+          type="text"
+          value="Sesión activa"
+          readonly
+        >
+
+      </div>
+
+    </div>
+
+    <div class="permisos-box">
+
+      <h3>Permisos del usuario</h3>
+
+      <ul *ngIf="usuario?.nombre_rol === 'Administrador'">
+
+        <li>Gestión total del sistema</li>
+        <li>Alta, edición y baja de materiales</li>
+        <li>Registro de movimientos</li>
+        <li>Cambio de estados de embarque</li>
+        <li>Impresión de reportes</li>
+
+      </ul>
+
+      <ul *ngIf="usuario?.nombre_rol === 'Capturista'">
+
+        <li>Gestión de materiales</li>
+        <li>Registro de entradas y salidas</li>
+        <li>Consulta de embarques</li>
+
+      </ul>
+
+      <ul *ngIf="usuario?.nombre_rol === 'Consultor'">
+
+        <li>Consulta de materiales</li>
+        <li>Consulta de embarques</li>
+        <li>Consulta de movimientos</li>
+        <li>Impresión de reportes</li>
+
+      </ul>
+
+    </div>
+
+  </section>
+
+</section>
+
+</app-shell>

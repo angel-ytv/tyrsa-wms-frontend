@@ -1,0 +1,76 @@
+<div class="app-page">
+  <div class="app-overlay"></div>
+
+  <div class="app-container" [class.sidebar-collapsed]="!sidebarOpen">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-box">T</div>
+
+        <div class="brand-text" *ngIf="sidebarOpen">
+          <strong>TYRSA WMS</strong>
+          <span>Warehouse System</span>
+        </div>
+      </div>
+
+      <button class="collapse-btn" type="button" (click)="toggleSidebar()">
+        {{ sidebarOpen ? '‹' : '›' }}
+      </button>
+
+      <nav class="menu">
+        <a
+          *ngFor="let item of menuItems"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          class="menu-link"
+        >
+          <span class="menu-icon">{{ item.icon }}</span>
+          <span class="menu-label" *ngIf="sidebarOpen">{{ item.label }}</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-user" *ngIf="sidebarOpen">
+        <div class="avatar">
+          {{ inicialUsuario }}
+        </div>
+
+        <div>
+          <strong>{{ usuarioNombre }}</strong>
+          <span>{{ usuarioRol }}</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="section-label">Panel administrativo</span>
+          <h1>{{ title }}</h1>
+          <p>{{ subtitle }}</p>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="status-pill">
+            <span class="pulse"></span>
+            Backend activo
+          </div>
+
+          <button
+            *ngIf="showAction"
+            type="button"
+            class="btn-primary"
+            [class.btn-primary-accent]="actionAccent"
+            (click)="ejecutarAccion()"
+          >
+            {{ actionLabel }}
+          </button>
+        </div>
+      </header>
+
+      <section class="page-body">
+        <ng-content></ng-content>
+      </section>
+    </main>
+
+  </div>
+</div>
